@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartQueue - IoT Queue Management System</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .portal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+    @media (max-width: 700px) {
+      .portal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .portal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .portal-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--primary);
+    }
+    .portal-icon {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+      </svg>
+      SmartQueue IoT System
+    </a>
+    <div class="nav-links">
+      <span class="status-badge">ESP32 + Firebase Edition</span>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div style="text-align: center; margin: 2rem 0;">
+      <h1 style="font-size: 2.2rem; color: var(--text-main); margin-bottom: 0.5rem;">
+        SmartQueue Portal Selection
+      </h1>
+      <p style="color: var(--text-muted); font-size: 1.05rem;">
+        Choose an interface to interact with the ESP32 hardware and Firebase Realtime Database
+      </p>
+    </div>
+
+    <div class="portal-grid">
+      <!-- Patient Portal -->
+      <div class="portal-card">
+        <div class="portal-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="36" height="36">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </div>
+        <h2 style="margin-bottom: 0.75rem; font-size: 1.4rem;">Patient / Visitor Portal</h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.75rem;">
+          Generate digital tokens, track current serving status in real-time, and get chime notifications when called.
+        </p>
+        <a href="patient.html" class="btn btn-primary" style="width: 100%;">
+          Open Patient View
+        </a>
+      </div>
+
+      <!-- Admin Portal -->
+      <div class="portal-card">
+        <div class="portal-icon" style="background: #ecfdf5; color: var(--accent);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="36" height="36">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+        </div>
+        <h2 style="margin-bottom: 0.75rem; font-size: 1.4rem;">Receptionist / Admin Panel</h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.75rem;">
+          Call next token, trigger buzzer alert on ESP32, manage queue list, and reset sessions.
+        </p>
+        <a href="admin.html" class="btn btn-success" style="width: 100%;">
+          Open Admin Panel
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    SmartQueue IoT System &bull; Logic Design and Microprocessor (LDM) Project
+  </footer>
+</body>
+</html>

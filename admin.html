@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartQueue - Receptionist & Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Firebase SDK Compat -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <a href="admin.html" class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+        <line x1="8" y1="21" x2="16" y2="21"></line>
+        <line x1="12" y1="17" x2="12" y2="21"></line>
+      </svg>
+      SmartQueue Admin
+    </a>
+    <div class="nav-links">
+      <div class="status-badge">
+        <span class="status-dot" id="dbStatusDot"></span>
+        <span id="dbStatusText">Connecting...</span>
+      </div>
+      <a href="patient.html" class="nav-link" target="_blank">Open Patient View ↗</a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+
+    <!-- Top Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-val" id="statCurrentServing" style="color: var(--primary);">000</div>
+        <div class="stat-label">Now Serving</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statLastToken">000</div>
+        <div class="stat-label">Total Issued</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statWaiting" style="color: var(--warning);">0</div>
+        <div class="stat-label">Waiting in Queue</div>
+      </div>
+    </div>
+
+    <!-- Quick Action Controls -->
+    <div class="card">
+      <div class="card-title">Queue Controls</div>
+      <p class="card-subtitle">Changes synchronize instantaneously with ESP32 hardware and patient devices.</p>
+
+      <div class="admin-actions">
+        <button id="callNextBtn" class="btn btn-success" style="font-size: 1.1rem; padding: 1rem;">
+          ▶ Call Next Token
+        </button>
+        <button id="repeatAlertBtn" class="btn btn-warning">
+          🔔 Ring Buzzer Again
+        </button>
+        <button id="resetQueueBtn" class="btn btn-danger">
+          ↺ Reset Queue
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Tokens List -->
+    <div class="card">
+      <div class="card-title">
+        <span>Active Queue Registry</span>
+        <span id="tokenCountBadge" class="badge badge-waiting">0 tokens</span>
+      </div>
+      <p class="card-subtitle">Real-time status of all patient tokens for this session.</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Token #</th>
+              <th>Patient</th>
+              <th>Status</th>
+              <th>Time Issued</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="tokensTableBody">
+            <tr>
+              <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                No tokens generated yet.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    SmartQueue IoT System &bull; Hardware: ESP32 + 16x2 LCD + Buzzer &bull; Logic Design and Microprocessor
+  </footer>
+
+  <script>
+    let db;
+    let currentServing = 0;
+    let lastToken = 0;
+    let allTokens = {};
+
+    try {
+      if (firebaseConfig.apiKey === "YOUR_API_KEY") {
+        document.getElementById('dbStatusText').textContent = "Config Missing";
+        alert("Please set your Firebase config in firebase-config.js");
+      } else {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+        setupAdminSync();
+      }
+    } catch (e) {
+      console.error(e);
+      document.getElementById('dbStatusText').textContent = "Connection Error";
+    }
+
+    function formatToken(num) {
+      if (!num || num === 0) return "000";
+      return String(num).padStart(3, '0');
+    }
+
+    function formatTime(timestamp) {
+      if (!timestamp) return "-";
+      const date = new Date(timestamp);
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function setupAdminSync() {
+      // Monitor cloud connection
+      db.ref(".info/connected").on("value", (snap) => {
+        const dot = document.getElementById('dbStatusDot');
+        const text = document.getElementById('dbStatusText');
+        if (snap.val() === true) {
+          dot.classList.add('online');
+          text.textContent = "Live Cloud Sync";
+        } else {
+          dot.classList.remove('online');
+          text.textContent = "Reconnecting...";
+        }
+      });
+
+      // Realtime listener for queue info
+      db.ref("queue").on("value", (snapshot) => {
+        const data = snapshot.val() || {};
+        currentServing = data.currentToken || 0;
+        lastToken = data.lastToken || 0;
+
+        document.getElementById('statCurrentServing').textContent = formatToken(currentServing);
+        document.getElementById('statLastToken').textContent = formatToken(lastToken);
+
+        const waitingCount = Math.max(0, lastToken - currentServing);
+        document.getElementById('statWaiting').textContent = waitingCount;
+
+        renderTokensTable();
+      });
+
+      // Realtime listener for tokens
+      db.ref("tokens").on("value", (snapshot) => {
+        allTokens = snapshot.val() || {};
+        renderTokensTable();
+      });
+    }
+
+    function renderTokensTable() {
+      const tbody = document.getElementById('tokensTableBody');
+      const keys = Object.keys(allTokens);
+      document.getElementById('tokenCountBadge').textContent = `${keys.length} tokens`;
+
+      if (keys.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+              No tokens generated yet.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      // Sort keys numerically
+      keys.sort((a, b) => parseInt(a) - parseInt(b));
+
+      let rowsHtml = '';
+      keys.forEach((key) => {
+        const item = allTokens[key];
+        const num = parseInt(key);
+
+        let statusBadge = '';
+        if (num === currentServing) {
+          statusBadge = '<span class="badge badge-serving">Serving Now</span>';
+        } else if (num < currentServing) {
+          statusBadge = '<span class="badge badge-completed">Completed</span>';
+        } else {
+          statusBadge = '<span class="badge badge-waiting">Waiting</span>';
+        }
+
+        rowsHtml += `
+          <tr>
+            <td style="font-weight: 700;">#${formatToken(num)}</td>
+            <td>${item.patientName || 'Guest'}</td>
+            <td>${statusBadge}</td>
+            <td style="font-size: 0.85rem; color: var(--text-muted);">${formatTime(item.timestamp)}</td>
+            <td>
+              <button 
+                class="btn btn-outline" 
+                style="padding: 0.3rem 0.65rem; font-size: 0.8rem;"
+                onclick="callSpecificToken(${num})"
+              >
+                Call #${formatToken(num)}
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = rowsHtml;
+    }
+
+    // Call Next Token
+    document.getElementById('callNextBtn').addEventListener('click', () => {
+      if (!db) return;
+      if (currentServing >= lastToken) {
+        alert("All issued tokens have already been called!");
+        return;
+      }
+
+      const nextNum = currentServing + 1;
+
+      // Update currentToken, buzzerTrigger, and individual token status atomically
+      const updates = {};
+      updates['queue/currentToken'] = nextNum;
+      updates['queue/buzzerTrigger'] = Date.now();
+      updates[`tokens/${nextNum}/status`] = "serving";
+      if (currentServing > 0) {
+        updates[`tokens/${currentServing}/status`] = "completed";
+      }
+
+      db.ref().update(updates).catch((err) => {
+        alert("Failed to call next token: " + err.message);
+      });
+    });
+
+    // Call Specific Token directly
+    window.callSpecificToken = function(targetNum) {
+      if (!db) return;
+      const updates = {};
+      updates['queue/currentToken'] = targetNum;
+      updates['queue/buzzerTrigger'] = Date.now();
+      updates[`tokens/${targetNum}/status`] = "serving";
+      if (currentServing > 0 && currentServing !== targetNum) {
+        updates[`tokens/${currentServing}/status`] = "completed";
+      }
+
+      db.ref().update(updates);
+    };
+
+    // Repeat Buzzer Alert without advancing
+    document.getElementById('repeatAlertBtn').addEventListener('click', () => {
+      if (!db) return;
+      if (currentServing === 0) {
+        alert("No token is currently serving to repeat!");
+        return;
+      }
+
+      db.ref('queue/buzzerTrigger').set(Date.now()).then(() => {
+        // Visual feedback
+        const btn = document.getElementById('repeatAlertBtn');
+        const origText = btn.innerHTML;
+        btn.innerHTML = "🔔 Triggered ESP32 Buzzer!";
+        setTimeout(() => btn.innerHTML = origText, 1500);
+      });
+    });
+
+    // Reset Queue
+    document.getElementById('resetQueueBtn').addEventListener('click', () => {
+      if (!db) return;
+      const confirmReset = confirm("Are you sure you want to reset the queue? All tokens will be cleared and the counter will reset to 0.");
+      if (confirmReset) {
+        const updates = {};
+        updates['queue/currentToken'] = 0;
+        updates['queue/lastToken'] = 0;
+        updates['queue/buzzerTrigger'] = 0;
+        updates['tokens'] = null; // Clear all token records
+
+        db.ref().update(updates).then(() => {
+          alert("Queue has been successfully reset!");
+        }).catch((err) => {
+          alert("Error resetting queue: " + err.message);
+        });
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/patient", "destination": "/patient.html" },
+    { "source": "/admin", "destination": "/admin.html" }
+  ]
+}

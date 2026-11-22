@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartQueue - Patient Portal</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Firebase SDK Compat -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <a href="patient.html" class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+      </svg>
+      SmartQueue
+    </a>
+    <div class="nav-links">
+      <div class="status-badge">
+        <span class="status-dot" id="dbStatusDot"></span>
+        <span id="dbStatusText">Connecting...</span>
+      </div>
+      <a href="admin.html" class="nav-link">Staff Login</a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+    
+    <!-- Hero: Currently Serving -->
+    <div class="display-banner">
+      <div class="label">Now Serving</div>
+      <div class="token-number" id="nowServingDisplay">---</div>
+      <div class="status-text" id="queueStatusText">Please wait for the next call</div>
+    </div>
+
+    <!-- Token Generation Card -->
+    <div class="card">
+      <div class="card-title">
+        <span>Get Your Digital Token</span>
+      </div>
+      <p class="card-subtitle">Generate a queue token to reserve your spot without standing in line.</p>
+      
+      <div style="margin-bottom: 1rem;">
+        <label for="patientNameInput" style="display:block; font-size:0.9rem; font-weight:600; margin-bottom:0.4rem; color:var(--text-muted);">
+          Your Name (Optional)
+        </label>
+        <input 
+          type="text" 
+          id="patientNameInput" 
+          placeholder="e.g. John Doe" 
+          style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; outline: none;"
+        >
+      </div>
+
+      <button id="generateBtn" class="btn btn-primary btn-lg">
+        🎫 Generate New Token
+      </button>
+
+      <!-- Active Token Result Card -->
+      <div id="myTokenCard" class="my-token-card">
+        <div style="font-size:0.9rem; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted); font-weight:600;">
+          Your Token Number
+        </div>
+        <div class="my-token-num" id="myTokenNumber">#000</div>
+        <div id="myWaitStatus" style="font-weight:600; font-size:1.1rem; margin-top:0.5rem; color:var(--text-main);">
+          Calculating your position...
+        </div>
+        <div id="peopleAheadText" style="font-size:0.9rem; color:var(--text-muted); margin-top:0.35rem;">
+          0 people ahead of you
+        </div>
+        <button id="clearMyTokenBtn" class="btn btn-outline" style="margin-top: 1.25rem; font-size: 0.85rem; padding: 0.4rem 0.8rem;">
+          Take Another Token
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    SmartQueue IoT System &bull; Logic Design and Microprocessor (LDM) Project
+  </footer>
+
+  <script>
+    // Initialize Firebase
+    let db;
+    let currentServing = 0;
+    let myToken = localStorage.getItem('smartqueue_my_token') ? parseInt(localStorage.getItem('smartqueue_my_token')) : null;
+
+    try {
+      if (firebaseConfig.apiKey === "YOUR_API_KEY") {
+        document.getElementById('dbStatusText').textContent = "Config Missing";
+        alert("Please configure your Firebase credentials in firebase-config.js first!");
+      } else {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+        setupListeners();
+      }
+    } catch (e) {
+      console.error(e);
+      document.getElementById('dbStatusText').textContent = "Connection Error";
+    }
+
+    function setupListeners() {
+      // Monitor connection state
+      const connectedRef = db.ref(".info/connected");
+      connectedRef.on("value", (snap) => {
+        const dot = document.getElementById('dbStatusDot');
+        const text = document.getElementById('dbStatusText');
+        if (snap.val() === true) {
+          dot.classList.add('online');
+          text.textContent = "Live Cloud Sync";
+        } else {
+          dot.classList.remove('online');
+          text.textContent = "Reconnecting...";
+        }
+      });
+
+      // Listen to current serving token
+      db.ref("queue/currentToken").on("value", (snapshot) => {
+        currentServing = snapshot.val() || 0;
+        updateDisplay();
+      });
+
+      // If user already has a token stored locally, show it
+      if (myToken) {
+        showMyTokenCard(myToken);
+      }
+    }
+
+    function formatToken(num) {
+      if (!num || num === 0) return "---";
+      return String(num).padStart(3, '0');
+    }
+
+    function playBeepSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime); // A5 note
+        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.8);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.8);
+      } catch (e) {
+        console.log("Audio autoplay prevented", e);
+      }
+    }
+
+    function updateDisplay() {
+      const display = document.getElementById('nowServingDisplay');
+      display.textContent = formatToken(currentServing);
+
+      if (myToken) {
+        const card = document.getElementById('myTokenCard');
+        const statusEl = document.getElementById('myWaitStatus');
+        const aheadEl = document.getElementById('peopleAheadText');
+
+        if (currentServing === myToken) {
+          card.classList.add('called');
+          statusEl.textContent = "🔔 IT'S YOUR TURN! PROCEED TO COUNTER";
+          statusEl.style.color = "var(--accent)";
+          aheadEl.textContent = "The receptionist is calling you right now.";
+          playBeepSound();
+        } else if (currentServing < myToken) {
+          card.classList.remove('called');
+          const ahead = myToken - currentServing;
+          statusEl.textContent = "⏳ Waiting in Queue";
+          statusEl.style.color = "var(--text-main)";
+          aheadEl.textContent = `${ahead} ${ahead === 1 ? 'person' : 'people'} ahead of you`;
+        } else {
+          card.classList.remove('called');
+          statusEl.textContent = "✓ Your turn has passed";
+          statusEl.style.color = "var(--text-muted)";
+          aheadEl.textContent = "Token already served.";
+        }
+      }
+    }
+
+    function showMyTokenCard(tokenNum) {
+      myToken = tokenNum;
+      localStorage.setItem('smartqueue_my_token', tokenNum);
+      document.getElementById('myTokenNumber').textContent = "#" + formatToken(tokenNum);
+      document.getElementById('myTokenCard').classList.add('active');
+      document.getElementById('generateBtn').style.display = 'none';
+      updateDisplay();
+    }
+
+    // Token Generation
+    document.getElementById('generateBtn').addEventListener('click', () => {
+      if (!db) {
+        alert("Firebase is not connected. Check firebase-config.js");
+        return;
+      }
+
+      const btn = document.getElementById('generateBtn');
+      btn.disabled = true;
+      btn.textContent = "Generating...";
+
+      const patientName = document.getElementById('patientNameInput').value.trim() || "Guest";
+
+      // Atomic transaction on queue/lastToken to prevent duplicate numbers
+      const lastTokenRef = db.ref('queue/lastToken');
+      lastTokenRef.transaction((currentVal) => {
+        return (currentVal || 0) + 1;
+      }, (error, committed, snapshot) => {
+        btn.disabled = false;
+        btn.textContent = "🎫 Generate New Token";
+
+        if (error) {
+          alert("Error generating token: " + error.message);
+        } else if (committed) {
+          const newToken = snapshot.val();
+          
+          // Save individual token record
+          db.ref('tokens/' + newToken).set({
+            tokenNumber: newToken,
+            patientName: patientName,
+            status: "waiting",
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+          });
+
+          // Show token card
+          showMyTokenCard(newToken);
+        }
+      });
+    });
+
+    // Clear saved token
+    document.getElementById('clearMyTokenBtn').addEventListener('click', () => {
+      localStorage.removeItem('smartqueue_my_token');
+      myToken = null;
+      document.getElementById('myTokenCard').classList.remove('active', 'called');
+      document.getElementById('generateBtn').style.display = 'inline-flex';
+      document.getElementById('patientNameInput').value = '';
+    });
+  </script>
+</body>
+</html>
