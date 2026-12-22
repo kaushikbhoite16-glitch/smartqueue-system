@@ -3,118 +3,647 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SmartQueue - IoT Queue Management System</title>
+  <title>SmartQueue – IoT-Based Digital Queue Management System</title>
+  <meta name="description" content="Experience smarter hospital queue management with real-time token generation, live queue tracking, and automated ESP32 hardware notifications.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <style>
-    .portal-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 2rem;
-      margin-top: 2rem;
-    }
-    @media (max-width: 700px) {
-      .portal-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-    .portal-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 2.5rem 2rem;
-      text-align: center;
-      transition: all 0.3s ease;
-      box-shadow: var(--shadow-md);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .portal-card:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow-lg);
-      border-color: var(--primary);
-    }
-    .portal-icon {
-      width: 70px;
-      height: 70px;
-      border-radius: 50%;
-      background: var(--primary-light);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 1.5rem;
-      color: var(--primary);
-    }
-  </style>
 </head>
 <body>
 
-  <nav class="navbar">
-    <a href="index.html" class="brand">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-        <circle cx="9" cy="7" r="4"></circle>
-        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-      </svg>
-      SmartQueue IoT System
-    </a>
-    <div class="nav-links">
-      <span class="status-badge">ESP32 + Firebase Edition</span>
-    </div>
-  </nav>
-
-  <main class="container">
-    <div style="text-align: center; margin: 2rem 0;">
-      <h1 style="font-size: 2.2rem; color: var(--text-main); margin-bottom: 0.5rem;">
-        SmartQueue Portal Selection
-      </h1>
-      <p style="color: var(--text-muted); font-size: 1.05rem;">
-        Choose an interface to interact with the ESP32 hardware and Firebase Realtime Database
-      </p>
-    </div>
-
-    <div class="portal-grid">
-      <!-- Patient Portal -->
-      <div class="portal-card">
-        <div class="portal-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="36" height="36">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
+  <!-- A. Navigation Bar -->
+  <header class="navbar" id="topNav">
+    <div class="navbar-inner">
+      <a href="#hero" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
           </svg>
-        </div>
-        <h2 style="margin-bottom: 0.75rem; font-size: 1.4rem;">Patient / Visitor Portal</h2>
-        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.75rem;">
-          Generate digital tokens, track current serving status in real-time, and get chime notifications when called.
-        </p>
-        <a href="patient.html" class="btn btn-primary" style="width: 100%;">
-          Open Patient View
-        </a>
-      </div>
+        </span>
+        <span class="brand-text-wrap">
+          <span>SmartQueue</span>
+          <span class="brand-sub">Healthcare IoT</span>
+        </span>
+      </a>
 
-      <!-- Admin Portal -->
-      <div class="portal-card">
-        <div class="portal-icon" style="background: #ecfdf5; color: var(--accent);">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="36" height="36">
-            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-            <line x1="8" y1="21" x2="16" y2="21"></line>
-            <line x1="12" y1="17" x2="12" y2="21"></line>
+      <nav class="nav-center" aria-label="Primary Navigation">
+        <a href="#hero" class="nav-link active">Home</a>
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#about" class="nav-link">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="tech-pill">
+          <span class="tech-pill-dot" aria-hidden="true"></span>
+          ESP32 + Firebase
+        </span>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
           </svg>
-        </div>
-        <h2 style="margin-bottom: 0.75rem; font-size: 1.4rem;">Receptionist / Admin Panel</h2>
-        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.75rem;">
-          Call next token, trigger buzzer alert on ESP32, manage queue list, and reset sessions.
-        </p>
-        <a href="admin.html" class="btn btn-success" style="width: 100%;">
-          Open Admin Panel
-        </a>
+        </button>
       </div>
     </div>
+
+    <div class="mobile-menu" id="mobileMenu">
+      <div class="mobile-menu-links">
+        <a href="#hero">Home</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+      </div>
+      <span class="tech-pill">
+        <span class="tech-pill-dot" aria-hidden="true"></span>
+        ESP32 + Firebase Realtime
+      </span>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- B. Hero Section -->
+    <section class="hero-section" id="hero">
+      <div class="hero-bg-grid" aria-hidden="true"></div>
+      <div class="hero-blob hero-blob-1" aria-hidden="true"></div>
+      <div class="hero-blob hero-blob-2" aria-hidden="true"></div>
+
+      <div class="site-container hero-grid">
+        <!-- Left Column -->
+        <div class="hero-content">
+          <div class="hero-eyebrow">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+            Smart Healthcare Queue Platform
+          </div>
+
+          <h1 class="hero-title">
+            Smart Queues.<br>
+            <span class="hero-title-accent">Better Experiences.</span>
+          </h1>
+
+          <p class="hero-desc">
+            Experience smarter hospital queue management with real-time token generation, live queue tracking, and automated hardware notifications.
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="#portals" class="btn btn-primary">
+              Get Started
+              <svg class="arrow-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </a>
+            <a href="#how-it-works" class="btn btn-secondary-outline">
+              Explore How It Works
+            </a>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="hero-metric">
+              <span class="hero-metric-value">Real-Time</span>
+              <span class="hero-metric-label">Firebase Cloud Sync</span>
+            </div>
+            <div class="hero-metric">
+              <span class="hero-metric-value">ESP32 + LCD</span>
+              <span class="hero-metric-label">Automated Buzzer Alerts</span>
+            </div>
+            <div class="hero-metric">
+              <span class="hero-metric-value">Zero Wait Line</span>
+              <span class="hero-metric-label">Browser Token Booking</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Visual Illustration & Floating Queue Info -->
+        <div class="hero-visual">
+          <!-- Floating Info Card 1 -->
+          <div class="floating-card floating-card-top" aria-hidden="true">
+            <div class="floating-icon floating-icon-blue">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <div class="floating-text">
+              <strong>Sample Preview · #015</strong>
+              <span>Next in Queue · Waiting</span>
+            </div>
+          </div>
+
+          <!-- Central Healthcare Queue + Hardware Illustration -->
+          <div class="hero-mockup" role="img" aria-label="Illustration of SmartQueue digital display synced with ESP32 LCD hardware">
+            <div class="mockup-topbar">
+              <div class="mockup-dots">
+                <span></span><span></span><span></span>
+              </div>
+              <span class="mockup-pill">
+                <span class="tech-pill-dot"></span>
+                Live Cloud Preview
+              </span>
+            </div>
+
+            <div class="mockup-screen">
+              <div class="mockup-screen-label">Now Serving · Counter 01</div>
+              <div class="mockup-screen-token">#014</div>
+              <div class="mockup-screen-dept">General OPD Consultation · Active</div>
+            </div>
+
+            <!-- Hardware ESP32 16x2 LCD Strip -->
+            <div class="mockup-lcd-strip">
+              <div class="lcd-bezel">
+                &nbsp;&nbsp;SMARTQUEUE&nbsp;&nbsp;&nbsp;<br>
+                NOW SERVING:014
+              </div>
+              <div class="lcd-hardware-meta">
+                <strong>ESP32 + 16&times;2 LCD</strong>
+                <span>I&sup2;C Sync &bull; Buzzer Ready</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating Info Card 2 -->
+          <div class="floating-card floating-card-bottom" aria-hidden="true">
+            <div class="floating-icon floating-icon-teal">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </div>
+            <div class="floating-text">
+              <strong>Hardware Alert Active</strong>
+              <span>LCD Updated &amp; Buzzer Chime</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C. Portal Selection Section -->
+    <section class="section section-white" id="portals">
+      <div class="site-container">
+        <div class="section-header" data-reveal>
+          <span class="section-tag">Interactive Portals</span>
+          <h2 class="section-title">Choose Your Portal</h2>
+          <p class="section-subtitle">Select the experience that suits your role.</p>
+        </div>
+
+        <div class="portal-grid">
+          <!-- Card 1: Patient / Visitor Portal -->
+          <article class="portal-card portal-card-patient" data-reveal>
+            <div>
+              <div class="portal-card-head">
+                <div class="portal-icon-box portal-icon-blue" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                </div>
+                <span class="portal-role-badge role-blue">For Patients</span>
+              </div>
+
+              <h3>Patient / Visitor Portal</h3>
+              <p>
+                Generate digital tokens, monitor your queue position, and receive notifications when your turn arrives.
+              </p>
+
+              <ul class="portal-highlights">
+                <li>
+                  <span class="check-badge check-blue" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  Generate Digital Token
+                </li>
+                <li>
+                  <span class="check-badge check-blue" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  Live Queue Tracking
+                </li>
+                <li>
+                  <span class="check-badge check-blue" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  Real-Time Status Updates
+                </li>
+              </ul>
+            </div>
+
+            <a href="patient.html" class="btn btn-primary btn-lg">
+              Open Patient Portal
+              <svg class="arrow-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </a>
+          </article>
+
+          <!-- Card 2: Receptionist / Admin Panel -->
+          <article class="portal-card portal-card-admin" data-reveal>
+            <div>
+              <div class="portal-card-head">
+                <div class="portal-icon-box portal-icon-teal" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                    <line x1="8" y1="21" x2="16" y2="21"/>
+                    <line x1="12" y1="17" x2="12" y2="21"/>
+                  </svg>
+                </div>
+                <span class="portal-role-badge role-teal">For Staff</span>
+              </div>
+
+              <h3>Receptionist / Admin Panel</h3>
+              <p>
+                Manage patient queues, call the next token, and control the ESP32 notification system.
+              </p>
+
+              <ul class="portal-highlights">
+                <li>
+                  <span class="check-badge check-teal" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  Manage Patient Queue
+                </li>
+                <li>
+                  <span class="check-badge check-teal" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  Call Next Patient
+                </li>
+                <li>
+                  <span class="check-badge check-teal" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  ESP32 Alert Control
+                </li>
+              </ul>
+            </div>
+
+            <a href="admin.html" class="btn btn-teal btn-lg">
+              Open Admin Panel
+              <svg class="arrow-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- D. How It Works Section -->
+    <section class="section section-soft" id="how-it-works">
+      <div class="site-container">
+        <div class="section-header" data-reveal>
+          <span class="section-tag section-tag-teal">Seamless Workflow</span>
+          <h2 class="section-title">How SmartQueue Works</h2>
+          <p class="section-subtitle">
+            From a patient's smartphone to the clinic waiting room hardware in four synchronized steps.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card" data-reveal>
+            <div class="step-number-row">
+              <span class="step-num">Step 01</span>
+              <span class="step-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+                  <line x1="12" y1="18" x2="12.01" y2="18"/>
+                </svg>
+              </span>
+            </div>
+            <h3>Generate Token</h3>
+            <p>Patients generate their digital token directly from the Patient Portal in seconds.</p>
+          </div>
+
+          <div class="step-card" data-reveal>
+            <div class="step-number-row">
+              <span class="step-num">Step 02</span>
+              <span class="step-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                  <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                  <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                  <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                </svg>
+              </span>
+            </div>
+            <h3>Join the Queue</h3>
+            <p>Their token gets registered atomically in Firebase Realtime Database with live status.</p>
+          </div>
+
+          <div class="step-card" data-reveal>
+            <div class="step-number-row">
+              <span class="step-num">Step 03</span>
+              <span class="step-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+              </span>
+            </div>
+            <h3>Admin Calls Next</h3>
+            <p>The receptionist calls the next patient from the Admin Panel or hardware push button.</p>
+          </div>
+
+          <div class="step-card" data-reveal>
+            <div class="step-number-row">
+              <span class="step-num">Step 04</span>
+              <span class="step-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+              </span>
+            </div>
+            <h3>Hardware Notification</h3>
+            <p>ESP32 updates the 16&times;2 LCD display and activates the buzzer alert automatically.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- E. Features Section -->
+    <section class="section section-white" id="features">
+      <div class="site-container">
+        <div class="section-header" data-reveal>
+          <span class="section-tag">Core Capabilities</span>
+          <h2 class="section-title">Designed for Clinical Efficiency</h2>
+          <p class="section-subtitle">
+            Combining web convenience with embedded hardware reliability so no patient ever misses their turn.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-card" data-reveal>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="12" y1="18" x2="12" y2="12"/>
+                <line x1="9" y1="15" x2="15" y2="15"/>
+              </svg>
+            </div>
+            <h3>Digital Token Generation</h3>
+            <p>Collision-free atomic token issuance directly from any mobile or desktop browser with local persistence.</p>
+          </div>
+
+          <div class="feature-card teal-accent" data-reveal>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"/>
+                <polyline points="1 20 1 14 7 14"/>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+              </svg>
+            </div>
+            <h3>Real-Time Queue Synchronization</h3>
+            <p>Instant bidirectional updates across patient devices, receptionist consoles, and edge hardware.</p>
+          </div>
+
+          <div class="feature-card" data-reveal>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="4" width="16" height="16" rx="2"/>
+                <rect x="9" y="9" width="6" height="6"/>
+                <line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/>
+                <line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/>
+                <line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/>
+                <line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>
+              </svg>
+            </div>
+            <h3>ESP32 Hardware Integration</h3>
+            <p>Wi-Fi enabled microcontroller with debounced physical Next, Repeat, and Reset controls on GPIO pins.</p>
+          </div>
+
+          <div class="feature-card teal-accent" data-reveal>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="4" width="20" height="14" rx="2"/>
+                <line x1="6" y1="9" x2="18" y2="9"/>
+                <line x1="6" y1="13" x2="14" y2="13"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+              </svg>
+            </div>
+            <h3>LCD Token Display</h3>
+            <p>Clear 16&times;2 I&sup2;C character display driven safely via a BSS138 3.3V-to-5V bidirectional level converter.</p>
+          </div>
+
+          <div class="feature-card" data-reveal>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            </div>
+            <h3>Buzzer Notifications</h3>
+            <p>Multi-beep acoustic alerts and LED indicators on hardware, paired with browser chimes when called.</p>
+          </div>
+
+          <div class="feature-card teal-accent" data-reveal>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="M2 17l10 5 10-5"/>
+                <path d="M2 12l10 5 10-5"/>
+              </svg>
+            </div>
+            <h3>Firebase Realtime Database</h3>
+            <p>Cloud-hosted NoSQL database acting as the single source of truth for token state and session resets.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- F. Technology Section / About -->
+    <section class="section tech-band" id="about">
+      <div class="site-container" id="technology">
+        <div class="section-header" data-reveal>
+          <span class="section-tag">System Architecture</span>
+          <h2 class="section-title">Technology Behind SmartQueue</h2>
+          <p class="section-subtitle">
+            An integrated Logic Design and Microprocessor (LDM) architecture linking embedded hardware and cloud web software.
+          </p>
+        </div>
+
+        <div class="tech-grid">
+          <div class="tech-card" data-reveal>
+            <div class="tech-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="4" width="16" height="16" rx="2"/>
+                <rect x="9" y="9" width="6" height="6"/>
+              </svg>
+            </div>
+            <h3>ESP32</h3>
+            <span>Wi-Fi MCU Controller</span>
+          </div>
+
+          <div class="tech-card" data-reveal>
+            <div class="tech-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+              </svg>
+            </div>
+            <h3>Firebase RTDB</h3>
+            <span>Cloud Real-Time Sync</span>
+          </div>
+
+          <div class="tech-card" data-reveal>
+            <div class="tech-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="16 18 22 12 16 6"/>
+                <polyline points="8 6 2 12 8 18"/>
+              </svg>
+            </div>
+            <h3>Web Platform</h3>
+            <span>HTML5 &bull; CSS3 &bull; JS</span>
+          </div>
+
+          <div class="tech-card" data-reveal>
+            <div class="tech-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="5" width="20" height="12" rx="2"/>
+                <line x1="6" y1="10" x2="18" y2="10"/>
+              </svg>
+            </div>
+            <h3>LCD Display</h3>
+            <span>16&times;2 Character Panel</span>
+          </div>
+
+          <div class="tech-card" data-reveal>
+            <div class="tech-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="6" cy="12" r="2"/>
+                <circle cx="18" cy="12" r="2"/>
+                <line x1="8" y1="12" x2="16" y2="12"/>
+              </svg>
+            </div>
+            <h3>I&sup2;C Bus</h3>
+            <span>BSS138 3.3V&ndash;5V Bridge</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <footer>
-    SmartQueue IoT System &bull; Logic Design and Microprocessor (LDM) Project
+  <!-- G. Footer -->
+  <footer class="site-footer">
+    <div class="site-container">
+      <div class="footer-grid">
+        <div>
+          <a href="#hero" class="footer-brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+              </svg>
+            </span>
+            SmartQueue
+          </a>
+          <p class="footer-desc">
+            IoT-based digital queue management system bridging patient mobile portals, receptionist controls, and ESP32 hardware alerts in real time.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Portals</h4>
+          <ul class="footer-links">
+            <li><a href="patient.html">Patient Portal</a></li>
+            <li><a href="admin.html">Admin Portal</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#features">Features</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Technology</h4>
+          <ul class="footer-links">
+            <li>ESP32 DevKit V1</li>
+            <li>Firebase Realtime Database</li>
+            <li>16&times;2 I&sup2;C LCD + Buzzer</li>
+            <li>BSS138 Level Converter</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 SmartQueue IoT System. All rights reserved.</span>
+        <span>Logic Design and Microprocessor (LDM) Project</span>
+      </div>
+    </div>
   </footer>
+
+  <script>
+    // Sticky navbar elevation on scroll
+    const topNav = document.getElementById('topNav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 12) {
+        topNav.classList.add('scrolled');
+      } else {
+        topNav.classList.remove('scrolled');
+      }
+    }, { passive: true });
+
+    // Mobile hamburger menu toggle
+    const navToggle = document.getElementById('navToggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+    navToggle.addEventListener('click', () => {
+      const isOpen = mobileMenu.classList.toggle('open');
+      navToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    // Close mobile menu when clicking an anchor link
+    mobileMenu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // Highlight active section nav link smoothly on scroll
+    const navLinks = document.querySelectorAll('.nav-center .nav-link');
+    const sectionIds = ['hero', 'how-it-works', 'features', 'about'];
+    const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
+
+    const updateActiveNav = () => {
+      const scrollPos = window.scrollY + 130;
+      let currentId = 'hero';
+      sections.forEach((sec) => {
+        if (sec.offsetTop <= scrollPos) {
+          currentId = sec.id;
+        }
+      });
+      navLinks.forEach((link) => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + currentId);
+      });
+    };
+    window.addEventListener('scroll', updateActiveNav, { passive: true });
+
+    // Lightweight scroll-reveal animation
+    const revealEls = document.querySelectorAll('[data-reveal]');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+
+      revealEls.forEach((el) => observer.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add('revealed'));
+    }
+  </script>
 </body>
 </html>

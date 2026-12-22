@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SmartQueue - Patient Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <!-- Firebase SDK Compat -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -13,28 +16,44 @@
 <body>
 
   <!-- Navigation -->
-  <nav class="navbar">
-    <a href="patient.html" class="brand">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-        <circle cx="9" cy="7" r="4"></circle>
-        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-      </svg>
-      SmartQueue
-    </a>
-    <div class="nav-links">
-      <div class="status-badge">
-        <span class="status-dot" id="dbStatusDot"></span>
-        <span id="dbStatusText">Connecting...</span>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </span>
+        <span class="brand-text-wrap">
+          <span>SmartQueue</span>
+          <span class="brand-sub">Patient Portal</span>
+        </span>
+      </a>
+      <div class="nav-links">
+        <div class="status-badge">
+          <span class="status-dot" id="dbStatusDot"></span>
+          <span id="dbStatusText">Connecting...</span>
+        </div>
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="admin.html" class="nav-link">Staff Login</a>
       </div>
-      <a href="admin.html" class="nav-link">Staff Login</a>
     </div>
-  </nav>
+  </header>
 
   <!-- Main Content -->
   <main class="container">
-    
+
+    <div class="portal-page-header">
+      <div>
+        <h1 class="portal-page-title">Patient / Visitor Portal</h1>
+        <p class="portal-page-sub">Generate your digital token and track real-time turn updates.</p>
+      </div>
+      <span class="tech-pill">
+        <span class="tech-pill-dot" aria-hidden="true"></span>
+        ESP32 Sync Active
+      </span>
+    </div>
+
     <!-- Hero: Currently Serving -->
     <div class="display-banner">
       <div class="label">Now Serving</div>
@@ -48,16 +67,16 @@
         <span>Get Your Digital Token</span>
       </div>
       <p class="card-subtitle">Generate a queue token to reserve your spot without standing in line.</p>
-      
-      <div style="margin-bottom: 1rem;">
-        <label for="patientNameInput" style="display:block; font-size:0.9rem; font-weight:600; margin-bottom:0.4rem; color:var(--text-muted);">
+
+      <div style="margin-bottom: 1.15rem;">
+        <label for="patientNameInput" style="display:block; font-size:0.88rem; font-weight:600; margin-bottom:0.45rem; color:var(--text-muted);">
           Your Name (Optional)
         </label>
-        <input 
-          type="text" 
-          id="patientNameInput" 
-          placeholder="e.g. John Doe" 
-          style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; outline: none;"
+        <input
+          type="text"
+          id="patientNameInput"
+          class="input-field"
+          placeholder="e.g. John Doe"
         >
       </div>
 
@@ -67,17 +86,17 @@
 
       <!-- Active Token Result Card -->
       <div id="myTokenCard" class="my-token-card">
-        <div style="font-size:0.9rem; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted); font-weight:600;">
+        <div style="font-size:0.82rem; text-transform:uppercase; letter-spacing:1.2px; color:var(--text-muted); font-weight:700;">
           Your Token Number
         </div>
         <div class="my-token-num" id="myTokenNumber">#000</div>
-        <div id="myWaitStatus" style="font-weight:600; font-size:1.1rem; margin-top:0.5rem; color:var(--text-main);">
+        <div id="myWaitStatus" style="font-weight:700; font-size:1.1rem; margin-top:0.5rem; color:var(--text-main);">
           Calculating your position...
         </div>
-        <div id="peopleAheadText" style="font-size:0.9rem; color:var(--text-muted); margin-top:0.35rem;">
+        <div id="peopleAheadText" style="font-size:0.92rem; color:var(--text-muted); margin-top:0.35rem;">
           0 people ahead of you
         </div>
-        <button id="clearMyTokenBtn" class="btn btn-outline" style="margin-top: 1.25rem; font-size: 0.85rem; padding: 0.4rem 0.8rem;">
+        <button id="clearMyTokenBtn" class="btn btn-outline" style="margin-top: 1.25rem; font-size: 0.85rem; padding: 0.5rem 1rem;">
           Take Another Token
         </button>
       </div>
@@ -223,7 +242,7 @@
           alert("Error generating token: " + error.message);
         } else if (committed) {
           const newToken = snapshot.val();
-          
+
           // Save individual token record
           db.ref('tokens/' + newToken).set({
             tokenNumber: newToken,
